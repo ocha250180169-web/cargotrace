@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" role="img" aria-labelledby="title desc">
+  <title id="title">Global logistics network</title>
+  <desc id="desc">A cargo ship, containers, truck, airplane, and global route map.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#edf6ff"/>
+      <stop offset="1" stop-color="#bcd7f5"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#86bbec"/>
+      <stop offset="1" stop-color="#d8ebfb"/>
+    </linearGradient>
+    <linearGradient id="truck" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#dce8f7"/>
+    </linearGradient>
+    <clipPath id="globe-clip">
+      <ellipse cx="403" cy="193" rx="258" ry="168"/>
+    </clipPath>
+  </defs>
+  <rect width="760" height="430" rx="32" fill="url(#sky)" opacity=".72"/>
+  <ellipse cx="403" cy="193" rx="258" ry="168" fill="#eaf4ff" stroke="#7daee6" stroke-width="2" opacity=".95"/>
+  <ellipse cx="403" cy="193" rx="258" ry="66" fill="none" stroke="#8bb2df" stroke-width="2" opacity=".65"/>
+  <ellipse cx="403" cy="193" rx="102" ry="168" fill="none" stroke="#8bb2df" stroke-width="2" opacity=".65"/>
+  <path d="M145 193h516" fill="none" stroke="#8bb2df" stroke-width="2" opacity=".65"/>
+  <g clip-path="url(#globe-clip)" fill="#b9d5f1" opacity=".48">
+    <path d="m207 105 19-16 25 3 12 11 22 3 10 14-15 9-17-3-7 12-19-2-8 12-17-7 3-14-13-7z"/>
+    <path d="m275 151 16 7 11 19-3 16 10 15-7 21-10 20-9-17-3-22-9-17 4-18-9-12z"/>
+    <path d="m365 105 17-11 20 4 8 10-8 9-17-3-7 9-15-4z"/>
+    <path d="m383 133 20-8 20 9 10 18-7 18-14 8-3 21-13 12-7-17-10-11-3-22-12-10z"/>
+    <path d="m447 115 24-10 25 7 16 15-8 13-21-2-13 10-18-9-16 2-8-13z"/>
+    <path d="m515 161 17 4 7 12-10 10-16-5z"/>
+  </g>
+  <path d="M190 132c90-54 193-58 281-10 51 28 77 64 98 108" fill="none" stroke="#1769df" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 12"/>
+  <circle cx="190" cy="132" r="9" fill="#22ae79" stroke="#fff" stroke-width="5"/>
+  <circle cx="569" cy="230" r="11" fill="#df5b58" stroke="#fff" stroke-width="5"/>
+  <circle cx="471" cy="122" r="8" fill="#1769df" stroke="#fff" stroke-width="4"/>
+  <g transform="translate(360 62) rotate(-12)">
+    <path d="M0 24l78-12 24 8-43 15 1 24-9 5-13-23-38 13z" fill="#1769df"/>
+    <path d="M37 37l-11 5" stroke="#fff" stroke-width="3"/>
+  </g>
+  <path d="M54 274c111 23 232 23 351 0 111-21 207-16 301 12v144H54z" fill="url(#sea)"/>
+  <path d="M54 331c105-17 214 8 316 0 137-11 253-34 336-7" fill="none" stroke="#fff" stroke-width="8" opacity=".75"/>
+  <g transform="translate(92 244)">
+    <path d="M35 68h270l24 24H16z" fill="#173f75"/>
+    <path d="M26 80h285" fill="none" stroke="#4b83bd" stroke-width="4" opacity=".9"/>
+    <path d="M58 44h244l3 24H35z" fill="#e9f1f8"/>
+    <path d="M37 18h28l9 12v14H37z" fill="#f5f9fe"/>
+    <path d="M43 23h8v8h-8zm12 0h8v8h-8z" fill="#75a9df"/>
+    <rect x="74" y="10" width="56" height="34" rx="3" fill="#1769df"/>
+    <rect x="134" y="10" width="56" height="34" rx="3" fill="#df7d3a"/>
+    <rect x="194" y="10" width="56" height="34" rx="3" fill="#1ba7b8"/>
+    <rect x="254" y="10" width="38" height="34" rx="3" fill="#1769df"/>
+    <path d="M87 13v28m13-28v28m13-28v28m34-28v28m13-28v28m13-28v28m34-28v28m13-28v28m13-28v28m34-28v28m13-28v28" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".28"/>
+    <path d="M58 44h244" stroke="#9eb8d5" stroke-width="4"/>
+  </g>
+  <g transform="translate(458 264)">
+    <rect x="0" y="35" width="150" height="48" rx="5" fill="#1a63c3"/>
+    <rect x="150" y="53" width="72" height="30" rx="6" fill="url(#truck)"/>
+    <path d="M150 53l25-32h36l11 32z" fill="#eef5fd"/>
+    <path d="M175 21h36l11 32h-47z" fill="#d5e6f8"/>
+    <rect x="16" y="44" width="118" height="30" fill="#1769df"/>
+    <rect x="28" y="48" width="28" height="22" fill="#df7d3a"/>
+    <rect x="64" y="48" width="28" height="22" fill="#25a8b7"/>
+    <circle cx="48" cy="85" r="18" fill="#173250"/>
+    <circle cx="48" cy="85" r="7" fill="#a9b8c8"/>
+    <circle cx="180" cy="85" r="18" fill="#173250"/>
+    <circle cx="180" cy="85" r="7" fill="#a9b8c8"/>
+  </g>
+  <g fill="#7fa7d3" opacity=".8">
+    <circle cx="658" cy="114" r="4"/><circle cx="678" cy="98" r="3"/><circle cx="630" cy="92" r="3"/>
+  </g>
+</svg>
