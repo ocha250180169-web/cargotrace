@@ -14,6 +14,9 @@ CargoTrace is a Laravel-based global shipment visibility and tracking platform f
 - REST API using Laravel Sanctum, validation, authorization, and JSON error responses.
 - OpenStreetMap Nominatim geocoding and Open-Meteo weather integrations with timeout/error handling.
 - In-app notifications and audit logs for important changes.
+- Staff-only exception creation and shipment editing, admin-only shipment deletion, and item-level cargo details.
+- Destination/current-location weather cards and authenticated location geocoding; both integrations are contextual and never treated as delay evidence.
+- Shared tracking and exception services used by web and API controllers, with delivered shipments locked against new events or status changes.
 
 ## Requirements
 
@@ -45,6 +48,20 @@ CargoTrace is a Laravel-based global shipment visibility and tracking platform f
    php artisan serve
    ```
 
+### Group scenario configuration
+
+Set these values in `.env`, then clear cached configuration when required with `php artisan config:clear`:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `CARGOTRACE_GROUP_NAME` | `CargoTrace UAS Group` | Group name shown in admin configuration |
+| `CARGOTRACE_DELAY_THRESHOLD_HOURS` | `12` | Scenario delay threshold in hours |
+| `CARGOTRACE_MAIN_ROUTE` | `Southeast Asia -> Europe` | Main route in the group scenario |
+| `CARGOTRACE_MAIN_EXCEPTION` | `CUSTOMS_HOLD` | Main exception type in the scenario |
+| `CARGOTRACE_KPI` | `on_time_delivery_rate` | Dashboard KPI (`on_time_delivery_rate`, `delayed_shipment_rate`, `open_exceptions`, or `total_shipments`) |
+
+The scenario summary is displayed on Admin Configuration. The selected KPI is highlighted on the dashboard.
+
 ## Demo accounts
 
 All passwords are `password`:
@@ -59,7 +76,19 @@ All passwords are `password`:
 php artisan test
 ```
 
-The test suite covers authentication/authorization, shipment lifecycle, ETA/delay rules, and API validation.
+The test suite covers web/API login and logout, shipment CRUD authorization and validation, tracking lifecycle and event ordering, exception visibility and resolution, configurable delay severity, external API success/failure, item persistence, and idempotent demo seeding.
+
+Run all tests with:
+
+```bash
+php artisan test
+```
+
+Compile Blade views without Vite/npm with:
+
+```bash
+php artisan view:cache
+```
 
 The demo seed includes international routes such as Jakarta–Rotterdam via Dubai and Singapore–Los Angeles. Coordinates and shipment data are synthetic examples.
 
@@ -105,6 +134,7 @@ ETA is based on the latest valid tracking event estimate or the shipment's expec
 - over 24 hours: HIGH
 
 Weather data is displayed as contextual external data and is not automatically considered a verified delay prediction.
+Tracking ETA delay notifications include the calculated severity. They do not create an exception automatically; staff must choose and create an exception type.
 
 ## Deployment and security
 

@@ -81,6 +81,14 @@ class DashboardController extends Controller
                 'exceptions' => $percentageChange((float) $openExceptions, (float) $previousExceptions),
             ],
         ];
+        $scenarioKpi = config('cargotrace.scenario.kpi', 'on_time_delivery_rate');
+        $kpiOptions = [
+            'on_time_delivery_rate' => ['On-time delivery rate', number_format($currentOnTimeRate, 1).'%'],
+            'delayed_shipment_rate' => ['Delayed shipment rate', number_format($currentDelayedRate, 1).'%'],
+            'open_exceptions' => ['Open exceptions', number_format($openExceptions)],
+            'total_shipments' => ['Total shipments', number_format($currentTotal)],
+        ];
+        [$kpiLabel, $kpiValue] = $kpiOptions[$scenarioKpi] ?? [$scenarioKpi, number_format($currentOnTimeRate, 1).'%'];
 
         $shipments = (clone $currentQuery)->with(['customer', 'carrier', 'origin', 'destination'])
             ->latest('shipments.created_at')->take(5)->get();
@@ -136,7 +144,9 @@ class DashboardController extends Controller
             'statusBreakdown',
             'mapShipments',
             'shipmentTrend',
-            'periodDays'
+            'periodDays',
+            'kpiLabel',
+            'kpiValue'
         ));
     }
 

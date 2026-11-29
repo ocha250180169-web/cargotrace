@@ -7,6 +7,7 @@ use App\Models\Carrier;
 use App\Models\Location;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\ExternalDataService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -47,6 +48,28 @@ class AdminController extends Controller
         $carriers = Carrier::orderBy('name')->get();
         $locations = Location::orderBy('name')->get();
         return view('admin.configuration', compact('carriers', 'locations'));
+    }
+
+    public function geocode(Request $request, ExternalDataService $externalData)
+    {
+        $this->authorizeAdmin();
+        $data = $request->validate(['q' => 'required|string|max:255']);
+        $result = $externalData->geocode($data['q']);
+        if (! $result['ok']) {
+            return response()->json(['message' => $result['message']], 502);
+        }
+        if (empty($result['data'])) {
+            return response()->json(['message' => 'No matching locations found.'], 404);
+        }
+
+        $first = $result['data'][0];
+        $address = $first['address'] ?? [];
+        return response()->json([
+            'city' => $address['city'] ?? $address['town'] ?? $address['village'] ?? $address['municipality'] ?? '',
+            'country' => $address['country'] ?? '',
+            'latitude' => $first['lat'] ?? null,
+            'longitude' => $first['lon'] ?? null,
+        ]);
     }
 
     public function storeCarrier(Request $request, AuditLogger $audit)

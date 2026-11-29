@@ -15,7 +15,19 @@
                     <h2>{{ $shipment->shipment_number }}</h2>
                     <span class="status {{ strtolower($shipment->current_status) }}">{{ str_replace('_', ' ', $shipment->current_status) }}</span>
                 </div>
-                <a class="btn secondary" href="{{ route('shipments.index') }}">← Back to shipments</a>
+                <div>
+                    @if(auth()->user()->isStaff())
+                        <a class="btn secondary" href="{{ route('shipments.edit', $shipment) }}">Edit Shipment</a>
+                    @endif
+                    <a class="btn secondary" href="{{ route('shipments.index') }}">Back to shipments</a>
+                    @if(auth()->user()->role === 'admin')
+                        <form method="POST" action="{{ route('shipments.destroy', $shipment) }}" onsubmit="return confirm('Delete this shipment permanently?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn danger" type="submit">Delete Shipment</button>
+                        </form>
+                    @endif
+                </div>
             </div>
             <div class="shipment-route">
                 <div><small>Origin</small><strong>{{ $shipment->origin->name }}</strong><span>{{ $shipment->origin->city }}, {{ $shipment->origin->country }}</span></div>
@@ -30,6 +42,41 @@
         <div><small>Weight</small><b>{{ number_format($shipment->weight_kg, 2) }} kg</b></div>
         <div><small>Estimated Arrival</small><b>{{ $eta['eta']?->format('d M Y, H:i') ?? 'Not available' }}</b></div>
     </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head"><div><h2>Shipment Items</h2><p class="muted">Cargo item details</p></div></div>
+    <div class="table-wrap">
+        <table><thead><tr><th>Description</th><th>Quantity</th><th>Weight</th></tr></thead><tbody>
+            @forelse($shipment->items as $item)
+                <tr><td>{{ $item->description }}</td><td>{{ $item->quantity }}</td><td>{{ $item->weight_kg !== null ? number_format($item->weight_kg, 2).' kg' : 'Not specified' }}</td></tr>
+            @empty
+                <tr><td colspan="3" class="empty">No items have been added to this shipment.</td></tr>
+            @endforelse
+        </tbody></table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head"><div><h2>Weather at destination</h2><p class="muted">Contextual information only - not a delay prediction</p></div></div>
+    @if($weather['destination'])
+        @if($weather['destination']['ok'])
+            <p>{{ $weather['destination']['data']['current']['temperature_2m'] ?? 'Not available' }} °C current temperature at {{ $shipment->destination->city }}, {{ $shipment->destination->country }}.</p>
+        @else
+            <p class="muted">Weather information is temporarily unavailable. Please try again later.</p>
+        @endif
+    @else
+        <p class="muted">Weather information is unavailable because destination coordinates have not been recorded.</p>
+    @endif
+    @if($weather['current'])
+        <h3>Weather at current location</h3>
+        @if($weather['current']['ok'])
+            <p>{{ $weather['current']['data']['current']['temperature_2m'] ?? 'Not available' }} °C current temperature at the latest reported location.</p>
+        @else
+            <p class="muted">Current location weather is temporarily unavailable. Please try again later.</p>
+        @endif
+        <p class="muted">Contextual information only - not a delay prediction</p>
+    @endif
 </section>
 
 <nav class="detail-tabs" aria-label="Shipment details">
@@ -87,7 +134,7 @@
     </section>
 </section>
 
-@if(auth()->user()->isStaff())
+@if(auth()->user()->isStaff() && $shipment->current_status !== 'DELIVERED')
     <section class="panel">
         <div class="panel-head"><div><h2>Add Tracking Event</h2><p class="muted">Record a real shipment update.</p></div></div>
         <form method="POST" action="{{ route('tracking.store', $shipment) }}" class="form-grid">
@@ -104,6 +151,25 @@
             <label>Longitude<input type="number" step="any" name="longitude" placeholder="106.816666"></label>
             <label class="span-2">Description<input name="description" required maxlength="500" placeholder="Enter tracking update..."></label>
             <div class="span-2"><button class="btn primary" type="submit">＋ Add Tracking Event</button></div>
+        </form>
+    </section>
+@endif
+
+@if(auth()->user()->isStaff())
+    <section class="panel">
+        <div class="panel-head"><div><h2>Create Exception</h2><p class="muted">Record an operational exception selected by staff.</p></div></div>
+        <form method="POST" action="{{ route('shipments.exceptions.store', $shipment) }}" class="form-grid">
+            @csrf
+            <label>Type
+                <select name="type" required>
+                    @foreach(['CUSTOMS_HOLD', 'WEATHER_DELAY', 'PORT_CONGESTION', 'DAMAGED', 'MISROUTED', 'DOCUMENTATION_ISSUE'] as $type)
+                        <option value="{{ $type }}" @selected(old('type') === $type)>{{ str_replace('_', ' ', $type) }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label>Severity<select name="severity" required>@foreach(['LOW', 'MEDIUM', 'HIGH'] as $severity)<option value="{{ $severity }}" @selected(old('severity', 'LOW') === $severity)>{{ $severity }}</option>@endforeach</select></label>
+            <label class="span-2">Description<textarea name="description" maxlength="1000" required>{{ old('description') }}</textarea></label>
+            <div class="span-2"><button class="btn primary" type="submit">Create Exception</button></div>
         </form>
     </section>
 @endif

@@ -30,6 +30,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
     Route::get('/shipments/create', [ShipmentController::class, 'create'])->name('shipments.create');
     Route::post('/shipments', [ShipmentController::class, 'store'])->name('shipments.store');
+    Route::get('/shipments/{shipment}/edit', [ShipmentController::class, 'edit'])->name('shipments.edit');
+    Route::put('/shipments/{shipment}', [ShipmentController::class, 'update'])->name('shipments.update');
+    Route::delete('/shipments/{shipment}', [ShipmentController::class, 'destroy'])->name('shipments.destroy');
+    Route::post('/shipments/{shipment}/exceptions', [ExceptionController::class, 'store'])->name('shipments.exceptions.store');
     Route::get('/shipments/{shipment}', [ShipmentController::class, 'show'])->name('shipments.show');
     Route::patch('/shipments/{shipment}/status', [ShipmentController::class, 'updateStatus'])->name('shipments.status');
 
@@ -47,6 +51,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/configuration', [AdminController::class, 'configuration'])->name('configuration');
         Route::post('/carriers', [AdminController::class, 'storeCarrier'])->name('carriers.store');
         Route::post('/locations', [AdminController::class, 'storeLocation'])->name('locations.store');
+        Route::get('/geocode', [AdminController::class, 'geocode'])->name('geocode');
         Route::get('/audit-logs', [AdminController::class, 'auditLogs'])->name('audit-logs');
     });
 });

@@ -12,7 +12,10 @@ class ExternalApiController extends Controller
     {
         $data = $request->validate(['q' => 'required|string|max:255']);
         $result = $service->geocode($data['q']);
-        return response()->json($result, $result['ok'] ? 200 : 502);
+        if (! $result['ok']) {
+            return response()->json(['message' => $result['message'], 'errors' => (object) []], 502);
+        }
+        return response()->json($result);
     }
 
     public function weather(Request $request, ExternalDataService $service)
@@ -22,6 +25,9 @@ class ExternalApiController extends Controller
             'longitude' => 'required|numeric|between:-180,180',
         ]);
         $result = $service->weather((float) $data['latitude'], (float) $data['longitude']);
-        return response()->json($result, $result['ok'] ? 200 : 502);
+        if (! $result['ok']) {
+            return response()->json(['message' => $result['message'], 'errors' => (object) []], 502);
+        }
+        return response()->json($result);
     }
 }

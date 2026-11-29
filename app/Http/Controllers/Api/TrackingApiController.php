@@ -4,8 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Shipment;
-use App\Services\AuditLogger;
-use App\Services\ShipmentLifecycle;
+use App\Services\TrackingService;
 use Illuminate\Http\Request;
 
 class TrackingApiController extends Controller
@@ -16,7 +15,7 @@ class TrackingApiController extends Controller
         return response()->json(['data' => $shipment->trackingEvents()->with('location', 'creator')->get()]);
     }
 
-    public function store(Request $request, Shipment $shipment, ShipmentLifecycle $lifecycle)
+    public function store(Request $request, Shipment $shipment, TrackingService $tracking)
     {
         abort_unless(in_array($request->user()->role, ['admin', 'operator'], true), 403);
         $data = $request->validate([
@@ -28,17 +27,7 @@ class TrackingApiController extends Controller
             'description' => 'required|string|max:500',
             'estimated_arrival' => 'nullable|date',
         ]);
-        $last = $shipment->trackingEvents()->latest('event_time')->first();
-        if ($last && now()->parse($data['event_time'])->lt($last->event_time)) {
-            return response()->json(['message' => 'Event time cannot precede the latest event.'], 422);
-        }
-        if ($shipment->current_status !== $data['status']) {
-            abort_unless($lifecycle->canTransition($shipment->current_status, $data['status']), 422);
-        }
-        $data['created_by'] = $request->user()->id;
-        $event = $shipment->trackingEvents()->create($data);
-        $shipment->update(['current_status' => $data['status']]);
-        app(AuditLogger::class)->log('tracking_event.created', $event, null, $event->toArray(), $request);
+        $event = $tracking->create($shipment, $data, $request->user(), $request);
         return response()->json(['data' => $event->load('location')], 201);
     }
 }

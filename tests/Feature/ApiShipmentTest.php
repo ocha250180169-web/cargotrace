@@ -7,6 +7,7 @@ use App\Models\Carrier;
 use App\Models\Location;
 use App\Models\Shipment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -17,6 +18,7 @@ class ApiShipmentTest extends TestCase
     public function test_api_user_must_be_authenticated(): void
     {
         $this->getJson('/api/shipments')->assertUnauthorized();
+        $this->getJson('/api/shipments')->assertJsonStructure(['message', 'errors']);
     }
 
     public function test_customer_is_restricted_to_owned_shipments(): void
@@ -73,5 +75,22 @@ class ApiShipmentTest extends TestCase
 
         $this->postJson('/api/shipments', [])
             ->assertUnprocessable();
+    }
+
+    public function test_api_errors_use_a_consistent_json_envelope_without_debug_details(): void
+    {
+        config(['app.debug' => false]);
+        Route::get('/api/test-failure', fn () => throw new \RuntimeException('Internal diagnostic detail.'));
+
+        $this->get('/api/missing-resource')
+            ->assertNotFound()
+            ->assertJsonStructure(['message', 'errors']);
+        $this->get('/api/test-failure')
+            ->assertServerError()
+            ->assertJson([
+                'message' => 'An unexpected error occurred.',
+                'errors' => [],
+            ])
+            ->assertDontSee('Internal diagnostic detail.');
     }
 }

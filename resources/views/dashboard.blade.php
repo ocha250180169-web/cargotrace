@@ -95,6 +95,9 @@
         </article>
     @endforeach
 </section>
+<section class="panel">
+    <div class="panel-head"><div><h2>Group KPI: {{ $kpiLabel }}</h2><p class="muted">Configured scenario KPI</p></div><strong>{{ $kpiValue }}</strong></div>
+</section>
 
 <section class="dashboard-charts" id="reports" aria-label="Shipment reports">
     <div class="panel chart-panel trend-panel">

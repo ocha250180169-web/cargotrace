@@ -7,6 +7,7 @@ use App\Models\Location;
 use App\Models\Shipment;
 use App\Models\ShipmentException;
 use App\Models\TrackingEvent;
+use App\Models\ShipmentItem;
 use App\Models\User;
 use App\Notifications\ShipmentUpdateNotification;
 use App\Services\ShipmentLifecycle;
@@ -97,6 +98,15 @@ class DemoShipmentSeeder extends Seeder
                     'created_at' => $departure,
                     'updated_at' => $departure,
                 ]);
+            }
+            foreach ([
+                ['description' => 'Primary cargo unit', 'quantity' => 1, 'weight_kg' => 250 + ($index % 10) * 25],
+                ['description' => 'Protective packaging', 'quantity' => 2, 'weight_kg' => 15 + ($index % 5) * 2],
+            ] as $item) {
+                ShipmentItem::firstOrCreate(
+                    ['shipment_id' => $shipment->id, 'description' => $item['description']],
+                    $item
+                );
             }
 
             for ($step = 0; $step <= $stageIndex; $step++) {

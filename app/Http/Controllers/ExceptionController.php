@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\ShipmentException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Services\AuditLogger;
+use App\Services\ExceptionService;
+use App\Models\Shipment;
 
 class ExceptionController extends Controller
 {
@@ -35,14 +36,23 @@ class ExceptionController extends Controller
         return view('exceptions.index',compact('exceptions'));
     }
 
-    public function update(Request $request, ShipmentException $exception, AuditLogger $audit)
+    public function update(Request $request, ShipmentException $exception, ExceptionService $exceptions)
     {
         abort_unless(Auth::user()->isStaff(),403);
         $data = $request->validate(['status'=>'required|in:OPEN,INVESTIGATING,RESOLVED']);
-        $data['resolved_at'] = $data['status'] === 'RESOLVED' ? now() : null;
-        $before = $exception->only(['status', 'resolved_at']);
-        $exception->update($data);
-        $audit->log('exception.status_changed', $exception, $before, $exception->only(['status', 'resolved_at']), $request);
-        return back()->with('success','Exception diperbarui.');
+        $exceptions->update($exception, $data, $request);
+        return back()->with('success','Exception updated successfully.');
+    }
+
+    public function store(Request $request, Shipment $shipment, ExceptionService $exceptions)
+    {
+        abort_unless(Auth::user()->isStaff(), 403);
+        $data = $request->validate([
+            'type'=>'required|in:CUSTOMS_HOLD,WEATHER_DELAY,PORT_CONGESTION,DAMAGED,MISROUTED,DOCUMENTATION_ISSUE',
+            'severity'=>'required|in:LOW,MEDIUM,HIGH',
+            'description'=>'required|string|max:1000',
+        ]);
+        $exceptions->create($shipment, $data, $request);
+        return back()->with('success', 'Exception created successfully.');
     }
 }

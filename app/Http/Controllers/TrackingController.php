@@ -3,14 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Shipment;
-use App\Models\Location;
-use App\Models\ShipmentException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Services\ShipmentLifecycle;
 use App\Services\ShipmentMapPresenter;
-use App\Services\AuditLogger;
-use App\Notifications\ShipmentUpdateNotification;
+use App\Services\TrackingService;
 
 class TrackingController extends Controller
 {
@@ -41,7 +37,7 @@ class TrackingController extends Controller
         return view('tracking.index', compact('shipments', 'mapShipments'));
     }
 
-    public function store(Request $request, Shipment $shipment, ShipmentLifecycle $lifecycle, AuditLogger $audit)
+    public function store(Request $request, Shipment $shipment, TrackingService $tracking)
     {
         abort_unless(Auth::user()->isStaff(),403);
         $data = $request->validate([
@@ -53,25 +49,7 @@ class TrackingController extends Controller
             'longitude'=>'nullable|numeric|between:-180,180',
             'estimated_arrival'=>'nullable|date',
         ]);
-        $last = $shipment->trackingEvents()->latest('event_time')->first();
-        if ($last && now()->parse($data['event_time'])->lt($last->event_time)) {
-            return back()->withErrors(['event_time'=>'Waktu event tidak boleh lebih lama dari event terakhir.']);
-        }
-        $data['created_by'] = Auth::id();
-        if ($shipment->current_status !== $data['status']) {
-            abort_unless($lifecycle->canTransition($shipment->current_status, $data['status']), 422, 'Status event tidak mengikuti lifecycle shipment.');
-        }
-        $event = $shipment->trackingEvents()->create($data);
-        $shipment->update(['current_status'=>$data['status']]);
-        $audit->log('tracking_event.created', $event, null, $event->toArray(), $request);
-        $shipment->customer->notify(new ShipmentUpdateNotification($shipment, 'New tracking event: '.str_replace('_', ' ', $data['status']).'.'));
-
-        if (!empty($data['estimated_arrival']) && now()->parse($data['estimated_arrival'])->gt($shipment->expected_arrival)) {
-            ShipmentException::firstOrCreate(
-                ['shipment_id'=>$shipment->id,'type'=>'WEATHER_DELAY','status'=>'OPEN'],
-                ['severity'=>'MEDIUM','description'=>'ETA terbaru melewati expected arrival.','detected_at'=>now()]
-            );
-        }
-        return back()->with('success','Tracking event berhasil ditambahkan.');
+        $tracking->create($shipment, $data, Auth::user(), $request);
+        return back()->with('success','Tracking event added successfully.');
     }
 }

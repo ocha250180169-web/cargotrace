@@ -1,41 +1,233 @@
 {
   "info": {
     "name": "CargoTrace API",
+    "description": "Complete authenticated API collection for CargoTrace.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {"key": "baseUrl", "value": "http://127.0.0.1:8000/api"},
-    {"key": "token", "value": ""}
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "token", "value": "" },
+    { "key": "shipmentId", "value": "1" },
+    { "key": "exceptionId", "value": "1" }
   ],
   "item": [
     {
-      "name": "Login",
-      "request": {
-        "method": "POST",
-        "header": [{"key": "Content-Type", "value": "application/json"}],
-        "url": "{{baseUrl}}/login",
-        "body": {"mode": "raw", "raw": "{\n  \"email\": \"admin@cargotrace.test\",\n  \"password\": \"password\"\n}"}
-      }
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/register",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"New Customer\",\n  \"email\": \"new-customer@example.test\",\n  \"password\": \"password123\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const payload = pm.response.json();",
+                  "  if (payload.token) pm.collectionVariables.set('token', payload.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@cargotrace.test\",\n  \"password\": \"password\"\n}" }
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/user"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/logout"
+          }
+        }
+      ]
     },
     {
-      "name": "List Shipments",
-      "request": {
-        "method": "GET",
-        "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
-        "url": "{{baseUrl}}/shipments"
-      }
+      "name": "Shipments",
+      "item": [
+        {
+          "name": "List shipments (filters and sorting)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/shipments?origin_id=1&destination_id=2&from=2026-01-01&to=2026-12-31&sort=expected_arrival&direction=asc"
+          }
+        },
+        {
+          "name": "Create shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/shipments",
+            "body": { "mode": "raw", "raw": "{\n  \"customer_id\": 3,\n  \"carrier_id\": 1,\n  \"origin_id\": 1,\n  \"destination_id\": 2,\n  \"cargo_type\": \"Industrial machinery\",\n  \"weight_kg\": 1250,\n  \"volume_m3\": 8.5,\n  \"expected_departure\": \"2026-12-01T08:00:00Z\",\n  \"expected_arrival\": \"2026-12-15T08:00:00Z\"\n}" }
+          }
+        },
+        {
+          "name": "Get shipment",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}"
+          }
+        },
+        {
+          "name": "Update shipment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"carrier_id\": 1,\n  \"expected_departure\": \"2026-12-02T08:00:00Z\",\n  \"expected_arrival\": \"2026-12-16T08:00:00Z\"\n}" }
+          }
+        },
+        {
+          "name": "Delete shipment (admin only)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}"
+          }
+        }
+      ]
     },
     {
-      "name": "Create Tracking Event",
-      "request": {
-        "method": "POST",
-        "header": [
-          {"key": "Authorization", "value": "Bearer {{token}}"},
-          {"key": "Content-Type", "value": "application/json"}
-        ],
-        "url": "{{baseUrl}}/shipments/1/tracking",
-        "body": {"mode": "raw", "raw": "{\n  \"status\": \"IN_TRANSIT\",\n  \"event_time\": \"2026-11-23T16:00:00Z\",\n  \"description\": \"In transit update\",\n  \"latitude\": -6.104,\n  \"longitude\": 106.880\n}"}
-      }
+      "name": "Tracking",
+      "item": [
+        {
+          "name": "List tracking events",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}/tracking"
+          }
+        },
+        {
+          "name": "Create tracking event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}/tracking",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"IN_TRANSIT\",\n  \"event_time\": \"2026-12-03T08:00:00Z\",\n  \"location_id\": 1,\n  \"description\": \"Shipment departed the origin port.\",\n  \"latitude\": -6.104,\n  \"longitude\": 106.880,\n  \"estimated_arrival\": \"2026-12-16T08:00:00Z\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exceptions",
+      "item": [
+        {
+          "name": "List shipment exceptions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}/exceptions"
+          }
+        },
+        {
+          "name": "Create exception",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}/exceptions",
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"CUSTOMS_HOLD\",\n  \"severity\": \"MEDIUM\",\n  \"description\": \"Customs inspection is in progress.\"\n}" }
+          }
+        },
+        {
+          "name": "Update / resolve exception",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/exceptions/{{exceptionId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"RESOLVED\",\n  \"severity\": \"LOW\",\n  \"description\": \"Inspection completed and shipment released.\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Carriers and locations",
+      "item": [
+        {
+          "name": "List carriers",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/carriers" }
+        },
+        {
+          "name": "Create carrier (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/carriers",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Example Ocean Lines\",\n  \"code\": \"EX-OCEAN\",\n  \"contact_email\": \"operations@example.test\"\n}" }
+          }
+        },
+        {
+          "name": "List locations",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/locations" }
+        },
+        {
+          "name": "Create location (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/locations",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Port of Singapore\",\n  \"city\": \"Singapore\",\n  \"country\": \"Singapore\",\n  \"latitude\": 1.264,\n  \"longitude\": 103.840\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "External services",
+      "item": [
+        {
+          "name": "Geocode location",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/external/geocode?q=Rotterdam%2C%20Netherlands" }
+        },
+        {
+          "name": "Get weather",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/external/weather?latitude=51.949&longitude=4.145" }
+        }
+      ]
     }
   ]
 }

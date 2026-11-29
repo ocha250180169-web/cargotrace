@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Shipment;
 use App\Models\ShipmentException;
-use App\Services\AuditLogger;
+use App\Services\ExceptionService;
 use Illuminate\Http\Request;
 
 class ExceptionApiController extends Controller
@@ -16,7 +16,7 @@ class ExceptionApiController extends Controller
         return response()->json(['data' => $shipment->exceptions()->latest()->paginate(15)]);
     }
 
-    public function store(Request $request, Shipment $shipment)
+    public function store(Request $request, Shipment $shipment, ExceptionService $exceptions)
     {
         abort_unless(in_array($request->user()->role, ['admin', 'operator'], true), 403);
         $data = $request->validate([
@@ -24,14 +24,11 @@ class ExceptionApiController extends Controller
             'severity' => 'required|in:LOW,MEDIUM,HIGH',
             'description' => 'required|string|max:1000',
         ]);
-        $data['detected_at'] = now();
-        $data['status'] = 'OPEN';
-        $exception = $shipment->exceptions()->create($data);
-        app(AuditLogger::class)->log('exception.created', $exception, null, $exception->toArray(), $request);
+        $exception = $exceptions->create($shipment, $data, $request);
         return response()->json(['data' => $exception], 201);
     }
 
-    public function update(Request $request, ShipmentException $exception)
+    public function update(Request $request, ShipmentException $exception, ExceptionService $exceptions)
     {
         abort_unless(in_array($request->user()->role, ['admin', 'operator'], true), 403);
         $data = $request->validate([
@@ -39,10 +36,6 @@ class ExceptionApiController extends Controller
             'severity' => 'sometimes|in:LOW,MEDIUM,HIGH',
             'description' => 'sometimes|string|max:1000',
         ]);
-        $before = $exception->getAttributes();
-        $data['resolved_at'] = $data['status'] === 'RESOLVED' ? now() : null;
-        $exception->update($data);
-        app(AuditLogger::class)->log('exception.updated', $exception, $before, $exception->getAttributes(), $request);
-        return response()->json(['data' => $exception->fresh()]);
+        return response()->json(['data' => $exceptions->update($exception, $data, $request)]);
     }
 }
