@@ -70,7 +70,7 @@ Semua password demo: `password`
 6. Jangan mengirim file `.env` atau password database ke GitHub.
 
 ## 9. Hosting di Railway
-- Atur **Root Directory** service ke `/`. File `railpack.json` memilih provider PHP dan menjalankan Laravel pada port yang diberikan Railway. `package.json` menetapkan Node 22 untuk proses build Railpack; halaman saat ini memakai file dari `public/css` dan `public/js`, bukan Vite.
+- Atur **Root Directory** service ke `/`. Railway akan memakai `Dockerfile` di root, memasang dependency PHP/Composer, lalu menjalankan Laravel pada port dari Railway. Proses deploy tidak menjalankan npm karena halaman saat ini memakai file dari `public/css` dan `public/js`, bukan Vite.
 - Tambahkan service MySQL di Railway, lalu isi service aplikasi dengan `DB_CONNECTION=mysql` dan referensikan `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, serta `DB_PASSWORD` dari variabel service MySQL.
 - Atur `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` ke domain Railway, dan `APP_KEY` dari `php artisan key:generate --show`. Masukkan nilainya di Railway Variables, bukan ke Git.
 - Jalankan migration untuk database baru dengan `php artisan migrate --force`. Jangan jalankan seeder demo pada database publik.
