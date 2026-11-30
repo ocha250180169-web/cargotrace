@@ -68,3 +68,9 @@ Semua password demo: `password`
 4. Jalankan `php artisan optimize:clear`.
 5. Jika migration gagal karena tabel lama, backup data terlebih dahulu. Untuk database latihan yang boleh dihapus, jalankan `php artisan migrate:fresh --seed` (PERHATIAN: menghapus seluruh tabel/data database tersebut).
 6. Jangan mengirim file `.env` atau password database ke GitHub.
+
+## 9. Hosting di Railway
+- Atur **Root Directory** service ke `/`. File `railpack.json` memilih provider PHP dan menjalankan Laravel pada port yang diberikan Railway. Ini juga mencegah Railpack memasang Node yang tidak diperlukan UI saat ini; halaman memakai file dari `public/css` dan `public/js`, bukan Vite.
+- Tambahkan service MySQL di Railway, lalu isi service aplikasi dengan `DB_CONNECTION=mysql` dan referensikan `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, serta `DB_PASSWORD` dari variabel service MySQL.
+- Atur `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` ke domain Railway, dan `APP_KEY` dari `php artisan key:generate --show`. Masukkan nilainya di Railway Variables, bukan ke Git.
+- Jalankan migration untuk database baru dengan `php artisan migrate --force`. Jangan jalankan seeder demo pada database publik.
