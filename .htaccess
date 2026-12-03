@@ -1,0 +1,11 @@
+DirectoryIndex public/index.php index.php index.html
+
+<FilesMatch "^(?:\.env(?:\..*)?|artisan|composer\.(?:json|lock))$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/public(/|$) [NC]
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

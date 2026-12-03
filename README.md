@@ -143,6 +143,32 @@ Tracking ETA delay notifications include the calculated severity. They do not cr
 - Run `php artisan optimize` and configure storage/cache queues as needed.
 - Configure MySQL backup, web-server permissions, and environment variables on the deployment host.
 
+### cPanel / shared hosting
+
+Panduan pemula berbahasa Indonesia: [docs/hosting-cpanel-id.md](docs/hosting-cpanel-id.md).
+
+Use a hosting plan with PHP 8.3+, Composer access (or a way to upload Composer's production dependencies), MySQL 8+, and the PHP extensions required by Laravel. Select PHP 8.3 or newer for the domain in cPanel.
+
+1. Create a production MySQL database and user in cPanel, and grant that user access to the database.
+2. Upload the Laravel project to a directory outside the web document root, for example `/home/ACCOUNT/cargotrace`. Do not put `.env`, `artisan`, `vendor`, or the application source in `public_html`.
+3. Set the domain's document root to the project's `public` directory (for example `/home/ACCOUNT/cargotrace/public`). If the host does not allow changing the document root, keep the Laravel project outside `public_html`, copy only the contents of its `public` directory into `public_html`, and update `public_html/index.php` to load `vendor/autoload.php` and `bootstrap/app.php` from the project directory. Do not expose the Laravel project root as the public document root.
+4. In the project directory, install production dependencies over SSH if available:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   ```
+   The current Blade templates load the checked-in CSS and JavaScript directly from `public/css` and `public/js`; they do not use Vite's `@vite` directive, so `public/build` is not required for the current UI. If a future change adds `@vite`, build the assets with Node.js and upload `public/build`.
+5. Create the production `.env` in the project directory. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` to the HTTPS domain, and the cPanel MySQL host, database name, username, and password. Generate `APP_KEY` once with `php artisan key:generate`; keep the same key for later deployments.
+6. Run the initial database migration and prepare Laravel's production caches:
+   ```bash
+   php artisan migrate --force
+   php artisan storage:link
+   php artisan optimize
+   ```
+   Do not run `php artisan migrate --seed` on a public production site: the demo seeder creates accounts with the known password `password`. Use the demo seeders only with a disposable demo database.
+   If using the `public_html` fallback, ensure any public storage link is created in `public_html` and points to the project's `storage/app/public`.
+7. Ensure the PHP process can write to `storage` and `bootstrap/cache` using the permissions recommended by the host. Do not use world-writable permissions such as `777`.
+8. Enable HTTPS in cPanel, then verify the home page, login, database-backed pages, and static assets. Check `storage/logs/laravel.log` if an error occurs, without sharing secrets from `.env`.
+
 ## Attribution
 
 - Cargo ship hero photo by Elijah Mears via Unsplash
@@ -155,7 +181,7 @@ Tracking ETA delay notifications include the calculated severity. They do not cr
 
 ## Known limitations and future work
 
-- The application has not been deployed to a public host; configure a hosting provider, domain, and production database before sharing a live URL.
+- The application has not been deployed to a public host; a hosting provider, domain, production database, and the cPanel deployment steps above still need to be configured before sharing a live URL.
 - Email notification delivery, automated GitHub deployment, and Docker packaging are not configured.
 - The seed data is synthetic and intended for demonstration; replace it with the group's documented scenario before the UAS demo.
 - Weather is contextual only and must not be presented as proof of a predicted delay.
