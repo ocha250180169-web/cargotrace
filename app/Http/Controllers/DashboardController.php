@@ -155,6 +155,66 @@ class DashboardController extends Controller
         return response()->json(['data' => $this->networkShipments($this->visibleShipments())]);
     }
 
+    public function reports(Request $request)
+    {
+        $validated = $request->validate([
+            'period' => ['sometimes', 'integer', 'in:7,30,90'],
+        ]);
+        $periodDays = (int) ($validated['period'] ?? 30);
+        $today = Carbon::today();
+        $periodStart = $today->copy()->subDays($periodDays - 1);
+        $periodEnd = $today->copy()->endOfDay();
+        $visibleShipments = $this->visibleShipments();
+
+        $shipments = (clone $visibleShipments)
+            ->whereBetween('shipments.created_at', [$periodStart, $periodEnd])
+            ->with(['customer', 'carrier', 'origin', 'destination'])
+            ->latest('shipments.created_at')
+            ->get();
+
+        $total = $shipments->count();
+        $delivered = $shipments->where('current_status', 'DELIVERED')->count();
+        $delayed = $shipments->filter(fn (Shipment $shipment) =>
+            $shipment->expected_arrival->isPast()
+            && $shipment->current_status !== 'DELIVERED'
+        )->count();
+        $exceptionIds = ShipmentException::query()
+            ->where('status', '!=', 'RESOLVED')
+            ->whereBetween('detected_at', [$periodStart, $periodEnd])
+            ->when(
+                Auth::user()->role === 'customer',
+                fn (Builder $query) => $query->whereHas(
+                    'shipment',
+                    fn (Builder $shipmentQuery) => $shipmentQuery->where('customer_id', Auth::id())
+                )
+            )
+            ->pluck('shipment_id');
+        $exceptions = $exceptionIds->unique()->count();
+
+        $statusBreakdown = collect([
+            ['label' => 'Delivered', 'total' => $delivered, 'color' => '#10b981'],
+            ['label' => 'In Transit', 'total' => $shipments->where('current_status', 'IN_TRANSIT')->count(), 'color' => '#14b8a6'],
+            ['label' => 'Delayed', 'total' => $delayed, 'color' => '#f97316'],
+            ['label' => 'Exception', 'total' => $exceptions, 'color' => '#ec4899'],
+        ]);
+
+        $byCarrier = $shipments
+            ->groupBy(fn (Shipment $shipment) => $shipment->carrier->name)
+            ->map->count()
+            ->sortKeys();
+
+        return view('reports.index', compact(
+            'periodDays',
+            'total',
+            'delivered',
+            'delayed',
+            'exceptions',
+            'statusBreakdown',
+            'byCarrier',
+            'shipments'
+        ));
+    }
+
     private function visibleShipments(): Builder
     {
         return Shipment::query()->when(

@@ -37,7 +37,10 @@ class AdminAndDashboardTest extends TestCase
             ->assertSee('No tracking activity for this period yet.');
         $this->actingAs($admin)->get('/admin/users')->assertOk();
         $this->actingAs($admin)->get('/admin/configuration')->assertOk();
+        $this->actingAs($admin)->get('/admin/carriers')->assertOk();
+        $this->actingAs($admin)->get('/admin/locations')->assertOk();
         $this->actingAs($admin)->get('/admin/audit-logs')->assertOk();
+        $this->actingAs($admin)->get('/reports')->assertOk();
     }
 
     public function test_non_admin_cannot_access_administration_pages(): void
@@ -46,6 +49,8 @@ class AdminAndDashboardTest extends TestCase
 
         $this->actingAs($operator)->get('/admin/users')->assertForbidden();
         $this->actingAs($operator)->get('/admin/configuration')->assertForbidden();
+        $this->actingAs($operator)->get('/admin/carriers')->assertForbidden();
+        $this->actingAs($operator)->get('/admin/locations')->assertForbidden();
         $this->actingAs($operator)->get('/admin/audit-logs')->assertForbidden();
     }
 

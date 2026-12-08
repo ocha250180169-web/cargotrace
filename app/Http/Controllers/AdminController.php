@@ -45,9 +45,21 @@ class AdminController extends Controller
     public function configuration()
     {
         $this->authorizeAdmin();
+        return view('admin.configuration');
+    }
+
+    public function carriers()
+    {
+        $this->authorizeAdmin();
         $carriers = Carrier::orderBy('name')->get();
+        return view('admin.carriers', compact('carriers'));
+    }
+
+    public function locations()
+    {
+        $this->authorizeAdmin();
         $locations = Location::orderBy('name')->get();
-        return view('admin.configuration', compact('carriers', 'locations'));
+        return view('admin.locations', compact('locations'));
     }
 
     public function geocode(Request $request, ExternalDataService $externalData)

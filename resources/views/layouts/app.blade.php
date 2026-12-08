@@ -39,13 +39,13 @@
                 <a class="{{ request()->routeIs('admin.users*') ? 'active' : '' }}" href="{{ route('admin.users') }}" title="Users">
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1m2-11a3 3 0 0 1 0 6m1 2a5 5 0 0 1 3 4"/></svg><span class="nav-label">Users</span>
                 </a>
-                <a href="{{ route('admin.configuration') }}#carriers" title="Carriers">
+                <a class="{{ request()->routeIs('admin.carriers') ? 'active' : '' }}" href="{{ route('admin.carriers') }}" title="Carriers">
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v10H3zM15 10h4l2 3v4h-6zM7 17a2 2 0 1 0 4 0m7 0a2 2 0 1 0 4 0"/></svg><span class="nav-label">Carriers</span>
                 </a>
-                <a href="{{ route('admin.configuration') }}#locations" title="Locations">
+                <a class="{{ request()->routeIs('admin.locations') ? 'active' : '' }}" href="{{ route('admin.locations') }}" title="Locations">
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="nav-label">Locations</span>
                 </a>
-                <a href="{{ route('dashboard') }}#reports" title="Reports">
+                <a class="{{ request()->routeIs('reports') ? 'active' : '' }}" href="{{ route('reports') }}" title="Reports">
                     <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/><path d="M2 20h20"/></svg><span class="nav-label">Reports</span>
                 </a>
                 <a class="{{ request()->routeIs('admin.configuration') ? 'active' : '' }}" href="{{ route('admin.configuration') }}" title="Settings">

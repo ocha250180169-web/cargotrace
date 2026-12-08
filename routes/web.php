@@ -49,9 +49,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/users', [AdminController::class, 'users'])->name('users');
         Route::patch('/users/{user}/role', [AdminController::class, 'updateRole'])->name('users.role');
         Route::get('/configuration', [AdminController::class, 'configuration'])->name('configuration');
+        Route::get('/carriers', [AdminController::class, 'carriers'])->name('carriers');
+        Route::get('/locations', [AdminController::class, 'locations'])->name('locations');
         Route::post('/carriers', [AdminController::class, 'storeCarrier'])->name('carriers.store');
         Route::post('/locations', [AdminController::class, 'storeLocation'])->name('locations.store');
         Route::get('/geocode', [AdminController::class, 'geocode'])->name('geocode');
         Route::get('/audit-logs', [AdminController::class, 'auditLogs'])->name('audit-logs');
     });
+    Route::get('/reports', [DashboardController::class, 'reports'])->name('reports');
 });
